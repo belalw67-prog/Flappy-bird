@@ -598,7 +598,15 @@
         upgrades,
         ownedSkins,
         equippedSkin,
+        ownedTrails,
+        equippedTrail,
         storyChapter,
+        rebirths,
+        rebirthTokens,
+        rebirthPerks,
+        levelsMode,
+        storyMode,
+        currentDiffKey,
         best: {
           easy: Number(localStorage.getItem(getBestKey('easy')) || 0),
           medium: Number(localStorage.getItem(getBestKey('medium')) || 0),
@@ -625,22 +633,25 @@
         coins = Number(data.coins || 0);
         diamonds = Number(data.diamonds || 0);
         maxUnlockedLevel = Math.min(100, Math.max(1, Number(data.maxUnlockedLevel || 1)));
-        currentLevel = Math.min(maxUnlockedLevel, Math.max(1, Number(data.currentLevel || maxUnlockedLevel)));
+        currentLevel = Math.min(100, Math.max(1, Number(data.currentLevel || maxUnlockedLevel)));
         upgrades = data.upgrades && typeof data.upgrades === 'object' ? data.upgrades : {};
         ownedSkins = Array.isArray(data.ownedSkins) && data.ownedSkins.length ? data.ownedSkins : ['classic'];
         equippedSkin = ownedSkins.includes(data.equippedSkin) ? data.equippedSkin : 'classic';
+        ownedTrails = Array.isArray(data.ownedTrails) && data.ownedTrails.length ? data.ownedTrails : ['none'];
+        equippedTrail = ownedTrails.includes(data.equippedTrail) ? data.equippedTrail : 'none';
         storyChapter = Math.min(STORY_CHAPTERS.length - 1, Math.max(0, Number(data.storyChapter || 0)));
+        rebirths = Number(data.rebirths || 0);
+        rebirthTokens = Number(data.rebirthTokens || 0);
+        rebirthPerks = data.rebirthPerks && typeof data.rebirthPerks === 'object' ? data.rebirthPerks : {};
         if (data.best && typeof data.best === 'object') {
           ['easy', 'medium', 'hard', 'impossible'].forEach((k) => {
             if (data.best[k] != null) localStorage.setItem(getBestKey(k), String(Number(data.best[k] || 0)));
           });
         }
         saveEconomy();
-        if (levelsMode) {
-          const lc = getLevelConfig(currentLevel);
-          currentDiffKey = lc.themeKey;
-          cfg = lc;
-        }
+        if (data.levelsMode) setDifficulty('levels');
+        else if (data.storyMode) setDifficulty('story');
+        else if (data.currentDiffKey && DIFFICULTIES[data.currentDiffKey]) setDifficulty(data.currentDiffKey);
         updateLevelBar();
         if (state === 'start') shieldCount = getStartingShields();
         if (shopOpen) renderShop();
@@ -676,7 +687,8 @@
       coins = Number(localStorage.getItem(acctKey('coins')) || 0);
       diamonds = Number(localStorage.getItem(acctKey('diamonds')) || 0);
       maxUnlockedLevel = Math.min(100, Math.max(1, Number(localStorage.getItem(acctKey('max_level')) || 1)));
-      if (currentLevel > maxUnlockedLevel) currentLevel = maxUnlockedLevel;
+      currentLevel = Math.min(100, Math.max(1, Number(localStorage.getItem(acctKey('current_level')) || 1)));
+      if (!isVip() && currentLevel > maxUnlockedLevel) currentLevel = maxUnlockedLevel;
       try {
         upgrades = JSON.parse(localStorage.getItem(acctKey('upgrades')) || '{}');
       } catch (_) {
@@ -1088,6 +1100,7 @@
       localStorage.setItem(acctKey('coins'), String(coins));
       localStorage.setItem(acctKey('diamonds'), String(diamonds));
       localStorage.setItem(acctKey('max_level'), String(maxUnlockedLevel));
+      localStorage.setItem(acctKey('current_level'), String(currentLevel));
       localStorage.setItem(acctKey('upgrades'), JSON.stringify(upgrades));
       localStorage.setItem(acctKey('skins'), JSON.stringify(ownedSkins));
       localStorage.setItem(acctKey('equipped_skin'), equippedSkin);
