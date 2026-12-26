@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flappy-sky-v23';
+const CACHE_NAME = 'flappy-sky-v24';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -17,16 +17,24 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // Network-first so updates show up immediately; fall back to cache when offline
+  // Network-first with 3s timeout so slow/offline reopens fall back to cache immediately
   event.respondWith(
-    fetch(event.request)
-      .then((resp) => {
-        if (resp && resp.status === 200) {
-          const copy = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return resp;
-      })
-      .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    (() => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      return fetch(event.request, { signal: controller.signal })
+        .then((resp) => {
+          clearTimeout(timer);
+          if (resp && resp.status === 200) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return resp;
+        })
+        .catch(() => {
+          clearTimeout(timer);
+          return caches.match(event.request).then((c) => c || caches.match('./index.html'));
+        });
+    })()
   );
 });
