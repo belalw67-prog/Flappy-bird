@@ -1,5 +1,14 @@
-const CACHE_NAME = 'flappy-sky-v24';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'flappy-sky-v25';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.svg',
+  './icon-180.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -17,6 +26,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
   // Network-first with 3s timeout so slow/offline reopens fall back to cache immediately
   event.respondWith(
     (() => {
