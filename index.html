@@ -5,15 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Flappy Sky — Arcade Game</title>
   <meta name="description" content="Play Flappy Sky in your browser or phone! 4 difficulties, Story Mode, stacking Shields & Slow-Mo boosts, upgrade Shop, and unlockable Bird Skins." />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#05010d" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Flappy Sky" />
+  <meta name="format-detection" content="telephone=no" />
   <meta property="og:title" content="Flappy Sky — Arcade Game" />
-  <meta property="og:description" content="4 difficulties, Story Mode, stacking boosts, upgrade Shop, and unlockable skins!" />
+  <meta property="og:description" content="4 difficulties, Story Mode, 100 Levels with Bosses, stacking boosts, upgrade Shop, and unlockable skins!" />
   <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <link rel="manifest" href="manifest.json" />
   <style>
     * {
@@ -452,6 +456,101 @@
       background: #1e293b;
       transform: translateY(-1px);
     }
+    .app-btn {
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.28), rgba(168, 85, 247, 0.26));
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), 0 0 14px rgba(34, 211, 238, 0.2);
+      transition: transform 0.12s, background 0.18s;
+      white-space: nowrap;
+    }
+    .app-btn:hover {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.42), rgba(168, 85, 247, 0.38));
+      transform: translateY(-1px);
+    }
+    .app-btn.hidden {
+      display: none;
+    }
+    .install-hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      margin-bottom: 12px;
+    }
+    .install-hero img {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+    }
+    .install-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0 12px;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.4;
+    }
+    .install-steps li {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 9px 11px;
+      border-radius: 10px;
+    }
+    .install-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .install-primary-btn {
+      flex: 1;
+      min-width: 140px;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #020617;
+      background: linear-gradient(135deg, #22d3ee, #4ade80);
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(34, 211, 238, 0.28);
+    }
+    .install-sec-btn {
+      flex: 1;
+      min-width: 120px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.85);
+      cursor: pointer;
+    }
+    .install-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
     .shop-diamonds {
       font-size: 14px;
       font-weight: 700;
@@ -515,6 +614,7 @@
       <button class="save-btn" id="quickSaveBtn" type="button">💾 Save</button>
       <button class="save-btn load" id="quickLoadBtn" type="button">📂 Load</button>
     </div>
+    <button class="app-btn" id="installAppBtn" type="button">📲 Install App</button>
   </div>
   <div class="level-bar" id="levelBar">
     <button class="lvl-nav-btn" id="lvlPrev" type="button" aria-label="Previous level">‹</button>
@@ -531,6 +631,15 @@
           <button class="shop-close" id="accountClose" type="button">×</button>
         </div>
         <div id="accountBody"></div>
+      </div>
+    </div>
+    <div class="shop-overlay" id="installOverlay">
+      <div class="shop-modal">
+        <div class="shop-header">
+          <div class="shop-title">📲 Install Flappy Sky App</div>
+          <button class="shop-close" id="installClose" type="button">×</button>
+        </div>
+        <div id="installBody"></div>
       </div>
     </div>
     <div class="shop-overlay" id="shopOverlay">
@@ -578,8 +687,153 @@
     const accountOverlay = document.getElementById('accountOverlay');
     const accountClose = document.getElementById('accountClose');
     const accountBody = document.getElementById('accountBody');
+    const installAppBtn = document.getElementById('installAppBtn');
+    const installOverlay = document.getElementById('installOverlay');
+    const installClose = document.getElementById('installClose');
+    const installBody = document.getElementById('installBody');
     const quickSaveBtn = document.getElementById('quickSaveBtn');
     const quickLoadBtn = document.getElementById('quickLoadBtn');
+
+    let installOpen = false;
+    let deferredInstallPrompt = null;
+
+    function isStandaloneApp() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }
+
+    function isIOSDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function isAndroidDevice() {
+      return /Android/i.test(navigator.userAgent);
+    }
+
+    function updateInstallBtnState() {
+      if (!installAppBtn) return;
+      if (isStandaloneApp()) {
+        installAppBtn.classList.add('hidden');
+      } else {
+        installAppBtn.classList.remove('hidden');
+        installAppBtn.textContent = deferredInstallPrompt ? '📲 Install App' : '📲 Get App';
+      }
+    }
+
+    function renderInstallModal() {
+      const standalone = isStandaloneApp();
+      const ios = isIOSDevice();
+      const android = isAndroidDevice();
+      const canFs = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+
+      let guideHtml = '';
+      if (standalone) {
+        guideHtml = `<div class="acct-note" style="color:#86efac;font-size:13px;">✅ Flappy Sky is already installed as an app on this device and works offline!</div>`;
+      } else if (deferredInstallPrompt) {
+        guideHtml = `<div class="acct-note" style="color:#bae6fd;font-size:13px;">Ready for one-tap install — full-screen, home screen icon, and offline play!</div>`;
+      } else if (ios) {
+        guideHtml = `
+          <ul class="install-steps">
+            <li><b>1.</b> Tap the <b>Share</b> button (square with ↑ arrow) in Safari.</li>
+            <li><b>2.</b> Scroll down and tap <b>Add to Home Screen</b>.</li>
+            <li><b>3.</b> Tap <b>Add</b> in the top-right corner.</li>
+          </ul>
+          <div class="acct-note">Opens full-screen like a native iPad/iPhone app with your custom icon and offline support — completely free!</div>
+        `;
+      } else if (android) {
+        guideHtml = `
+          <ul class="install-steps">
+            <li><b>1.</b> Tap the <b>⋮</b> menu button in Chrome (top-right).</li>
+            <li><b>2.</b> Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
+            <li><b>3.</b> Confirm <b>Install</b> to add it to your app drawer.</li>
+          </ul>
+        `;
+      } else {
+        guideHtml = `
+          <ul class="install-steps">
+            <li><b>1.</b> Click the <b>Install</b> icon (⊕ / computer icon) on the right side of your browser address bar.</li>
+            <li><b>2.</b> Or open the browser menu (<b>⋮</b> / <b>⋯</b>) → <b>Apps</b> / <b>Cast, save, and share</b> → <b>Install Flappy Sky</b>.</li>
+          </ul>
+          <div class="acct-note">Creates a real desktop app window with its own icon and offline play (free on Chrome, Edge, and Brave).</div>
+        `;
+      }
+
+      installBody.innerHTML = `
+        <div class="install-hero">
+          <img src="icon-192.png" alt="Flappy Sky app icon" />
+          <div>
+            <div style="font-size:16px;font-weight:800;color:#f8fafc;">Flappy Sky</div>
+            <div style="font-size:12px;color:#94a3b8;">Free · Full-Screen · Offline Ready</div>
+            <span class="install-badge">100 Levels · 5 Bosses · Saves Locally</span>
+          </div>
+        </div>
+        ${guideHtml}
+        <div class="install-actions">
+          ${(!standalone && deferredInstallPrompt) ? `<button class="install-primary-btn" id="installConfirmBtn" type="button">📲 Install Now</button>` : ''}
+          ${canFs ? `<button class="install-sec-btn" id="fullscreenToggleBtn" type="button">${isFs ? '🗗 Exit Full Screen' : '⛶ Full Screen'}</button>` : ''}
+        </div>
+      `;
+
+      const confirmBtn = document.getElementById('installConfirmBtn');
+      if (confirmBtn) {
+        confirmBtn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try {
+            await deferredInstallPrompt.userChoice;
+          } catch {}
+          deferredInstallPrompt = null;
+          updateInstallBtnState();
+          setInstallOpen(false);
+        });
+      }
+
+      const fsBtn = document.getElementById('fullscreenToggleBtn');
+      if (fsBtn) {
+        fsBtn.addEventListener('click', () => {
+          try {
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+              (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+            } else {
+              const el = document.documentElement;
+              (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+            }
+          } catch {}
+          setTimeout(renderInstallModal, 200);
+        });
+      }
+    }
+
+    function setInstallOpen(open) {
+      installOpen = open;
+      installOverlay.classList.toggle('open', open);
+      if (open) {
+        setAccountOpen(false);
+        setShopOpen(false);
+        renderInstallModal();
+      }
+    }
+
+    installAppBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setInstallOpen(!installOpen);
+    });
+    installClose.addEventListener('click', () => setInstallOpen(false));
+    installOverlay.addEventListener('click', (e) => {
+      if (e.target === installOverlay) setInstallOpen(false);
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallBtnState();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallBtnState();
+      setInstallOpen(false);
+    });
+    updateInstallBtnState();
 
     let saveFlashTimer = null;
     function flashBtnText(btn, msg, orig) {
@@ -1948,9 +2202,10 @@
     }
 
     window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape' && installOpen) { setInstallOpen(false); return; }
       if (e.code === 'Escape' && accountOpen) { setAccountOpen(false); return; }
       if (e.code === 'Escape' && shopOpen) { setShopOpen(false); return; }
-      if (shopOpen || accountOpen) return;
+      if (shopOpen || accountOpen || installOpen) return;
       if (e.code === 'Digit1') { setDifficulty('easy'); return; }
       if (e.code === 'Digit2') { setDifficulty('medium'); return; }
       if (e.code === 'Digit3') { setDifficulty('hard'); return; }
@@ -1967,7 +2222,7 @@
     // Tap anywhere on screen (great for iPad portrait & landscape!) to flap,
     // while ignoring taps on buttons, inputs, and open modals.
     document.addEventListener('pointerdown', (e) => {
-      if (shopOpen || accountOpen) return;
+      if (shopOpen || accountOpen || installOpen) return;
       if (e.target && e.target.closest && e.target.closest('button, input, .top-bar, .level-bar, .shop-overlay')) return;
       e.preventDefault();
       getAudio();
